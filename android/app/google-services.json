@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "472326635642",
+    "project_id": "study2oolplayer",
+    "storage_bucket": "study2oolplayer.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:472326635642:android:2540f6492425d17f0c7bc3",
+        "android_client_info": {
+          "package_name": "com.study2ool.player"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA_TBF68IjwU4z_0SAwRVc-FNJ8RurvpSg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
