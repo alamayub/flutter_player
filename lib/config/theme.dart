@@ -26,17 +26,27 @@ class Themes {
     inputDecorationTheme: InputDecorationTheme(
       isDense: true,
       contentPadding: EdgeInsets.all(12),
-      border: _border(ColorConstants.primary),
-      focusedBorder: _border(ColorConstants.textColor),
-      labelStyle: TextStyle(
-        color: ColorConstants.textColor,
+      border: _border(ColorConstants.textColor),
+      enabledBorder: _border(ColorConstants.textColor),
+      focusedBorder: _border(ColorConstants.primary),
+      prefixIconConstraints: const BoxConstraints(maxHeight: 40),
+      suffixIconConstraints: const BoxConstraints(maxHeight: 40),
+      focusedErrorBorder: _border(Colors.red),
+      errorBorder: _border(Colors.red),
+      errorStyle: TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w500,
+        color: Colors.red,
+      ),
+      labelStyle: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+        color: ColorConstants.textColor,
       ),
       hintStyle: TextStyle(
-        color: ColorConstants.textColor.withAlpha(127),
         fontSize: 12,
         fontWeight: FontWeight.w500,
+        color: ColorConstants.textColor.withAlpha(127),
       ),
     ),
   );

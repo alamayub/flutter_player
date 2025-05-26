@@ -20,13 +20,11 @@ class EmailInputWidget extends StatelessWidget {
         color: context.colorScheme.onSurface,
       ),
       decoration: InputDecoration(
-        isDense: true,
         hintText: 'Email Address*',
         prefixIcon: Container(
           margin: const EdgeInsets.only(left: 16, right: 10),
           child: const Icon(Icons.email_rounded),
         ),
-        prefixIconConstraints: const BoxConstraints(maxHeight: 40),
       ),
       validator: (val) {
         if (val != null) {

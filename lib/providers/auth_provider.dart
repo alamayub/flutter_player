@@ -1,23 +1,34 @@
+import 'dart:developer';
+
 import 'package:firebase_auth/firebase_auth.dart' show User;
 import 'package:hooks_riverpod/hooks_riverpod.dart'
     show Ref, StateNotifier, StateNotifierProvider;
 
 import '../services/auth_service.dart' show authServiceProvider;
+import 'global_provider.dart' show loadingProvider;
 
 class AuthNotifier extends StateNotifier<User?> {
   final Ref ref;
 
-  AuthNotifier(this.ref) : super(null);
+  AuthNotifier(this.ref) : super(null) {
+    ref.read(authServiceProvider).authStateChanges().listen((data) {
+      state = data;
+    });
+  }
 
-  /// 🔹 **Login with Email, Phone, or Custom Token**
+  /// 🔹 **Login with Email & Password
   Future<void> login({required String email, required String password}) async {
     try {
+      ref.read(loadingProvider.notifier).state = true;
       var user = await ref
           .read(authServiceProvider)
           .loginWithEmailAndPassword(email: email, password: password);
       state = user;
     } catch (e) {
+      log('HERE24 ${e.toString()}');
       throw e.toString();
+    } finally {
+      ref.read(loadingProvider.notifier).state = false;
     }
   }
 
@@ -28,6 +39,7 @@ class AuthNotifier extends StateNotifier<User?> {
     required String password,
   }) async {
     try {
+      ref.read(loadingProvider.notifier).state = true;
       var user = await ref
           .read(authServiceProvider)
           .registerWithEmailAndPassword(
@@ -38,16 +50,21 @@ class AuthNotifier extends StateNotifier<User?> {
       state = user;
     } catch (e) {
       throw e.toString();
+    } finally {
+      ref.read(loadingProvider.notifier).state = false;
     }
   }
 
   /// 🔹 **Logout**
   Future<void> logout() async {
     try {
+      ref.read(loadingProvider.notifier).state = true;
       await ref.read(authServiceProvider).logout();
       state = null;
     } catch (e) {
       throw e.toString();
+    } finally {
+      ref.read(loadingProvider.notifier).state = false;
     }
   }
 }

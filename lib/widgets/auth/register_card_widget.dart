@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -29,7 +31,7 @@ class RegisterCardWidget extends HookConsumerWidget {
           EmailInputWidget(controller: email),
           const SizedBox(height: 12),
           PasswordInputWidget(controller: password),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
@@ -48,6 +50,7 @@ class RegisterCardWidget extends HookConsumerWidget {
                         );
                   }
                 } catch (e) {
+                  log('message: ${e.toString()}');
                   context.showSnackbar(e.toString());
                 }
               },

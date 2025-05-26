@@ -1,18 +1,27 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../config/extensions.dart';
 import '../config/theme.dart';
+import '../providers/auth_provider.dart';
 import '../widgets/inputs/text_input.dart';
 import 'magic_screen.dart';
 
-class RootScreen extends HookWidget {
+class RootScreen extends HookConsumerWidget {
   const RootScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(title: TextInput(hintText: 'Create room')),
+      appBar: AppBar(
+        title: TextInput(hintText: 'Create room'),
+        actions: [
+          IconButton(
+            onPressed: () => ref.read(authProvider.notifier).logout(),
+            icon: const Icon(Icons.logout_rounded, size: 20),
+          ),
+        ],
+      ),
       body: ListView.separated(
         shrinkWrap: true,
         padding: EdgeInsets.all(16).copyWith(top: 8),

@@ -11,6 +11,6 @@ class Wrapper extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     var user = ref.watch(authProvider);
-    return user == null ? const RootScreen() : const AuthScreen();
+    return user != null ? const RootScreen() : const AuthScreen();
   }
 }

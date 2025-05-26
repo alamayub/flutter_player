@@ -15,10 +15,17 @@ extension ContextExtensions on BuildContext {
   /// show snackbbar
   void showSnackbar(
     String message, {
-    Duration duration = const Duration(seconds: 4),
+    Duration duration = const Duration(seconds: 3),
+    Color backgroundColor = Colors.black87,
+    Color textColor = Colors.white,
   }) {
-    final snackBar = SnackBar(content: Text(message), duration: duration);
-    ScaffoldMessenger.of(this).showSnackBar(snackBar);
+    ScaffoldMessenger.of(this).showSnackBar(
+      SnackBar(
+        content: Text(message, style: TextStyle(color: textColor)),
+        backgroundColor: backgroundColor,
+        duration: duration,
+      ),
+    );
   }
 
   /// text styles

@@ -27,7 +27,6 @@ class NameInputWidget extends StatelessWidget {
           margin: const EdgeInsets.only(left: 16, right: 10),
           child: const Icon(Icons.person_rounded),
         ),
-        prefixIconConstraints: const BoxConstraints(maxHeight: 40),
       ),
       validator: (val) {
         if (val != null) {
