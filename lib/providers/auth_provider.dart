@@ -1,18 +1,32 @@
-import 'dart:developer';
-
 import 'package:firebase_auth/firebase_auth.dart' show User;
 import 'package:hooks_riverpod/hooks_riverpod.dart'
     show Ref, StateNotifier, StateNotifierProvider;
 
 import '../services/auth_service.dart' show authServiceProvider;
 import 'global_provider.dart' show loadingProvider;
+import 'socket_provider.dart';
 
 class AuthNotifier extends StateNotifier<User?> {
   final Ref ref;
 
-  AuthNotifier(this.ref) : super(null) {
+  AuthNotifier(this.ref) : super(ref.read(authServiceProvider).currentUser) {
+    _checkAuth();
+  }
+
+  /// 🔹 **Check if User is Authenticated*
+  void _checkAuth() {
     ref.read(authServiceProvider).authStateChanges().listen((data) {
       state = data;
+      final socketNotifier = ref.read(socketProvider.notifier);
+      if (data != null) {
+        socketNotifier.connect({
+          'uid': data.uid,
+          'email': data.email,
+          'name': data.displayName ?? 'Anonymous',
+        });
+      } else {
+        socketNotifier.disconnect();
+      }
     });
   }
 
@@ -25,7 +39,6 @@ class AuthNotifier extends StateNotifier<User?> {
           .loginWithEmailAndPassword(email: email, password: password);
       state = user;
     } catch (e) {
-      log('HERE24 ${e.toString()}');
       throw e.toString();
     } finally {
       ref.read(loadingProvider.notifier).state = false;
