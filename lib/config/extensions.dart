@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart'
     show FirebaseAuthException, FirebaseException;
 import 'package:flutter/material.dart';
+import 'package:player/config/theme.dart';
 
 extension ContextExtensions on BuildContext {
   bool get isMobile => MediaQuery.of(this).size.width < 600;
@@ -14,18 +15,17 @@ extension ContextExtensions on BuildContext {
 
   /// show snackbbar
   void showSnackbar(
-    String message, {
+    dynamic message, {
     Duration duration = const Duration(seconds: 3),
-    Color backgroundColor = Colors.black87,
-    Color textColor = Colors.white,
   }) {
-    ScaffoldMessenger.of(this).showSnackBar(
-      SnackBar(
-        content: Text(message, style: TextStyle(color: textColor)),
-        backgroundColor: backgroundColor,
-        duration: duration,
-      ),
+    final snackBar = SnackBar(
+      duration: duration,
+      clipBehavior: Clip.none,
+      backgroundColor:
+          message is String ? ColorConstants.primary : Colors.transparent,
+      content: message is String ? Text(message) : (message as Widget),
     );
+    ScaffoldMessenger.of(this).showSnackBar(snackBar);
   }
 
   /// text styles
