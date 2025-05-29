@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../config/extensions.dart';
-import '../config/theme.dart';
+import '../config/utils.dart' show showBottomModelDialog;
 import '../providers/auth_provider.dart';
-import '../widgets/inputs/text_input.dart';
+import '../providers/socket_provider.dart' show socketProvider;
+import '../states/socket_state.dart';
+import '../widgets/generic/custom_appbar.dart';
+import '../widgets/room/create_room_widget.dart';
+import '../widgets/room/rooms_list_widget.dart';
 import 'magic_screen.dart';
 
 class RootScreen extends HookConsumerWidget {
@@ -12,9 +16,15 @@ class RootScreen extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen<SocketState>(socketProvider, (prev, next) {
+      if (prev?.currentRoom == null && next.currentRoom != null) {
+        context.push(const MagicScreen());
+      }
+    });
+
     return Scaffold(
-      appBar: AppBar(
-        title: TextInput(hintText: 'Create room'),
+      appBar: CustomAppBar(
+        title: Text('Available Rooms'),
         actions: [
           IconButton(
             onPressed: () => ref.read(authProvider.notifier).logout(),
@@ -22,86 +32,14 @@ class RootScreen extends HookConsumerWidget {
           ),
         ],
       ),
-      body: ListView.separated(
-        shrinkWrap: true,
-        padding: EdgeInsets.all(16).copyWith(top: 8),
-        itemBuilder:
-            (_, i) => TextButton(
-              onPressed: () => context.push(const MagicScreen()),
-              style: TextButton.styleFrom(
-                padding: EdgeInsets.zero,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              child: Container(
-                width: double.infinity,
-                padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                  boxShadow: [
-                    BoxShadow(
-                      blurRadius: 4,
-                      offset: Offset(0, 2),
-                      color: Colors.black.withAlpha(25),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Room Name',
-                            style: context.textTheme.bodyMedium?.copyWith(
-                              height: 1,
-                              fontWeight: FontWeight.w600,
-                              color: ColorConstants.primary,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          '02:00 PM',
-                          style: context.textTheme.labelSmall?.copyWith(
-                            height: 1,
-                            fontSize: 10,
-                            color: ColorConstants.textColor,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Host: Ayub Alam',
-                            style: context.textTheme.labelSmall?.copyWith(
-                              height: 1,
-                              fontStyle: FontStyle.italic,
-                              color: ColorConstants.textColor,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          '32 Members',
-                          style: context.textTheme.labelSmall?.copyWith(
-                            height: 1,
-                            fontSize: 10,
-                            color: ColorConstants.primary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        separatorBuilder: (_, i) => const SizedBox(height: 12),
-        itemCount: 10,
+      body: const RoomsListWidget(),
+      bottomNavigationBar: BottomAppBar(
+        child: TextButton(
+          onPressed: () {
+            showBottomModelDialog(context, const CreateRoomWidget());
+          },
+          child: const Text('Create Room'),
+        ),
       ),
     );
   }

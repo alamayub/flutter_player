@@ -21,6 +21,11 @@ class Themes {
       backgroundColor: Colors.white,
       foregroundColor: Colors.white,
       surfaceTintColor: Colors.white,
+      titleTextStyle: TextStyle(
+        fontSize: 15,
+        fontWeight: FontWeight.w500,
+        color: ColorConstants.primary,
+      ),
       iconTheme: IconThemeData(size: 20, color: ColorConstants.textColor),
     ),
     inputDecorationTheme: InputDecorationTheme(
@@ -34,7 +39,8 @@ class Themes {
       focusedErrorBorder: _border(Colors.red),
       errorBorder: _border(Colors.red),
       errorStyle: TextStyle(
-        fontSize: 12,
+        fontSize: 0,
+        height: 1,
         fontWeight: FontWeight.w500,
         color: Colors.red,
       ),
@@ -49,6 +55,7 @@ class Themes {
         color: ColorConstants.textColor.withAlpha(127),
       ),
     ),
+    popupMenuTheme: PopupMenuThemeData(),
   );
   const Themes._();
 }
