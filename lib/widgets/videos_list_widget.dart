@@ -1,25 +1,30 @@
 import 'package:flutter/material.dart';
-import 'package:player/config/extensions.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-class VideosListWidget extends StatelessWidget {
+import '../config/extensions.dart';
+import '../providers/player_provider.dart' show playerProvider;
+
+class VideosListWidget extends ConsumerWidget {
   const VideosListWidget({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final index = ref.watch(playerProvider.select((state) => state.index));
+    final videos = ref.watch(playerProvider.select((state) => state.videos));
+
     return ListView.separated(
       shrinkWrap: true,
       padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       itemBuilder: (_, i) {
-        final selected = i % 3 == 0;
         return TextButton(
-          onPressed: () {},
+          onPressed: () => ref.read(playerProvider.notifier).changeIndex(i),
           style: TextButton.styleFrom(
             padding: EdgeInsets.zero,
             alignment: Alignment.centerLeft,
           ),
           child: Container(
             decoration: BoxDecoration(
-              color: selected ? context.colorScheme.primary : Colors.white,
+              color: index == i ? context.colorScheme.primary : Colors.white,
               borderRadius: BorderRadius.circular(8),
               boxShadow: [
                 BoxShadow(
@@ -45,25 +50,25 @@ class VideosListWidget extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Video Title $i this is the tile of the video',
+                        'Video: ',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: context.textTheme.bodyMedium?.copyWith(
                           height: 1.15,
                           fontWeight: FontWeight.bold,
                           color:
-                              selected
+                              i == index
                                   ? Colors.white
                                   : context.colorScheme.primary,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Description for video $i',
+                        'This is the description of the video which will be shown in the list',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: context.textTheme.labelSmall?.copyWith(
-                          color: selected ? Colors.white70 : Colors.grey[600],
+                          color: i == index ? Colors.white70 : Colors.grey[600],
                         ),
                       ),
                     ],
@@ -75,7 +80,7 @@ class VideosListWidget extends StatelessWidget {
         );
       },
       separatorBuilder: (_, i) => const SizedBox(height: 12),
-      itemCount: 10,
+      itemCount: videos.length,
     );
   }
 }
