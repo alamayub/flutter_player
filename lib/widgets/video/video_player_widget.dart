@@ -73,7 +73,7 @@ class VideoPlayerWidget extends HookConsumerWidget {
       player: YoutubePlayer(
         controller: controller,
         showVideoProgressIndicator: true,
-        onEnded: (_) => ref.read(videosListProvider.notifier).next(),
+        // onEnded: (_) => ref.read(videosListProvider.notifier).next(),
       ),
       builder: (_, player) => player,
     );

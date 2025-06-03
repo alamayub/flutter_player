@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:player/providers/player_provider.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
@@ -71,6 +73,14 @@ class SocketNotifier extends StateNotifier<SocketState> {
     if (state.socket?.disconnected ?? true) {
       connect(user);
     }
+  }
+
+  void addVideo(String videoId) {
+    log('message: addVideo $videoId, ${state.socket?.id}');
+    state.socket?.emit('addVideo', {
+      'roomId': state.currentRoom?.id,
+      'videoUrl': videoId,
+    });
   }
 
   void createRoom(String name, String description) {

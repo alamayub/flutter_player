@@ -63,7 +63,7 @@ class MagicScreen extends HookConsumerWidget {
                 ),
                 onSubmitted: (value) {
                   if (value.isNotEmpty) {
-                    ref.read(videosListProvider.notifier).addVideo(value);
+                    socketNotifier.addVideo(value);
                     videoIdController.clear();
                     FocusScope.of(context).unfocus();
                   }

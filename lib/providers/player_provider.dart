@@ -9,29 +9,9 @@ class VideoIdListNotifier extends StateNotifier<List<String>> {
   final Ref ref;
   VideoIdListNotifier(this.ref) : super([]);
 
-  void addVideo(String videoId) {
-    if (videoId.isNotEmpty && !state.contains(videoId)) {
-      state = [...state, videoId];
-    }
-  }
-
-  void prev() {
-    final index = ref.read(videoIndexProvider);
-    if (index > 0) {
-      ref.read(videoIndexProvider.notifier).state = index - 1;
-    }
-  }
-
   void changeIndex(int index) {
     if (index >= 0 && index < state.length) {
       ref.read(videoIndexProvider.notifier).state = index;
-    }
-  }
-
-  void next() {
-    final index = ref.read(videoIndexProvider);
-    if (index < state.length - 1) {
-      ref.read(videoIndexProvider.notifier).state = index + 1;
     }
   }
 }
