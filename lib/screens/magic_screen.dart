@@ -1,15 +1,15 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../config/extensions.dart';
 import '../config/utils.dart' show showBottomModelDialog;
+import '../providers/player_provider.dart';
 import '../providers/socket_provider.dart';
 import '../states/socket_state.dart';
 import '../widgets/generic/custom_appbar.dart';
 import '../widgets/messages_list_widget.dart';
+import '../widgets/video/video_player_widget.dart';
 import '../widgets/videos_list_widget.dart';
 
 class MagicScreen extends HookConsumerWidget {
@@ -17,6 +17,7 @@ class MagicScreen extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final videos = ref.watch(videosListProvider);
     final controller = useTabController(initialLength: 2);
     final socketNotifier = ref.read(socketProvider.notifier);
     final socket = ref.watch(socketProvider.select((state) => state.socket));
@@ -25,9 +26,12 @@ class MagicScreen extends HookConsumerWidget {
     );
 
     ref.listen<SocketState>(socketProvider, (prev, next) {
-      log('message ${prev?.currentRoom?.id} ${next.currentRoom?.id}');
       if (prev?.currentRoom == null || next.currentRoom == null) {
         context.pop();
+      }
+
+      if (prev?.error != next.error && next.error != null) {
+        context.showSnackbar(next.error);
       }
     });
 
@@ -39,6 +43,8 @@ class MagicScreen extends HookConsumerWidget {
       }
     }
 
+    final videoIdController = useTextEditingController();
+
     return currentRoom == null
         ? Scaffold()
         : Scaffold(
@@ -47,22 +53,22 @@ class MagicScreen extends HookConsumerWidget {
               onPressed: leaveCloseRoom,
               icon: const Icon(Icons.close_rounded),
             ),
-            title: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  currentRoom.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.textTheme.titleSmall,
+            title: SizedBox(
+              height: 42,
+              child: TextField(
+                controller: videoIdController,
+                decoration: InputDecoration(
+                  labelText: "Add YouTube Video ID",
+                  border: OutlineInputBorder(),
                 ),
-                Text(
-                  currentRoom.description,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.textTheme.labelSmall,
-                ),
-              ],
+                onSubmitted: (value) {
+                  if (value.isNotEmpty) {
+                    ref.read(videosListProvider.notifier).addVideo(value);
+                    videoIdController.clear();
+                    FocusScope.of(context).unfocus();
+                  }
+                },
+              ),
             ),
             actions: [
               PopupMenuButton<int>(
@@ -88,7 +94,20 @@ class MagicScreen extends HookConsumerWidget {
             children: [
               AspectRatio(
                 aspectRatio: 16 / 9,
-                child: Container(color: Colors.red),
+                child:
+                    videos.isEmpty
+                        ? Container(
+                          color: Colors.black,
+                          child: Center(
+                            child: Text(
+                              'No videos available',
+                              style: context.textTheme.displaySmall?.copyWith(
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        )
+                        : const VideoPlayerWidget(),
               ),
               TabBar(
                 controller: controller,

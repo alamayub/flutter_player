@@ -1,13 +1,13 @@
-import 'dart:developer';
-
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:player/providers/player_provider.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
 import '../states/room_state.dart';
 import '../states/socket_state.dart';
 
 class SocketNotifier extends StateNotifier<SocketState> {
-  SocketNotifier() : super(SocketState());
+  final Ref ref;
+  SocketNotifier(this.ref) : super(SocketState());
 
   void connect(Map<String, dynamic> user) {
     final socket = io.io('http://localhost:3000', {
@@ -23,28 +23,40 @@ class SocketNotifier extends StateNotifier<SocketState> {
 
     socket.on('userList', (data) {
       state = state.copyWith(users: List<Map<String, dynamic>>.from(data));
-      log('inside userList');
     });
 
     socket.on('rooms', (data) {
       state = state.copyWith(
         rooms: List<RoomState>.from(data.map((r) => RoomState.fromJson(r))),
       );
-      log('inside rooms');
     });
 
     socket.on('roomUpdate', (data) {
       state = state.copyWith(currentRoom: RoomState.fromJson(data));
-      log('INSIDE roomUpdate');
     });
 
     socket.on('roomClosed', (data) {
       state = state.copyWith(currentRoom: null);
-      log('inside roomClosed');
     });
 
     socket.on('kicked', (data) {
       state = state.copyWith(currentRoom: null);
+    });
+
+    socket.on('videoError', (error) {
+      state = state.copyWith(error: error.toString());
+    });
+
+    socket.on('playlistUpdate', (list) {
+      ref.read(videosListProvider.notifier).state = list;
+    });
+
+    socket.on('change-video', (index) {
+      ref.read(videoIndexProvider.notifier).state = index;
+    });
+
+    socket.onDisconnect((_) {
+      state = state.copyWith(socket: null);
     });
 
     state = state.copyWith(socket: socket);
@@ -86,5 +98,5 @@ class SocketNotifier extends StateNotifier<SocketState> {
 }
 
 final socketProvider = StateNotifierProvider<SocketNotifier, SocketState>(
-  (ref) => SocketNotifier(),
+  (ref) => SocketNotifier(ref),
 );
